@@ -11,9 +11,9 @@
 #   pip install mkdocs-material
 #
 # Usage:
-#   python autodocx.py scan /path/to/repo --out out --llm openai --model gpt-4o-mini
+#   python autodocx.py scan /path/to/repo --out out --llm openai --model gpt-6-luna
 #   python autodocx.py render --in out --mkdocs-build
-#   python autodocx.py all /path/to/repo --out out --llm openai --model gpt-4o-mini --mkdocs-build
+#   python autodocx.py all /path/to/repo --out out --llm openai --model gpt-6-luna --mkdocs-build
 #
 # Env:
 #   OPENAI_API_KEY=<your key>
@@ -1707,7 +1707,7 @@ Output (Markdown)
 
 # ---------- LLM integration (optional) ----------
 
-def call_openai(model: str, prompt: str, input_json: Optional[Dict[str, Any]] = None, max_tokens: int = 1500) -> str:
+def call_openai(model: str, prompt: str, input_json: Optional[Dict[str, Any]] = None, max_tokens: Optional[int] = None) -> str:
     try:
         import os
         import openai
@@ -1728,8 +1728,8 @@ def call_openai(model: str, prompt: str, input_json: Optional[Dict[str, Any]] = 
             resp = client.chat.completions.create(
                 model=model,
                 messages=messages,
-                temperature=0.1,
-                max_tokens=max_tokens,
+                # gpt-6.x models reject temperature != default and the old max_tokens name.
+                **({"max_completion_tokens": max_tokens} if max_tokens else {}),
             )
             return resp.choices[0].message.content
         except Exception as e:
@@ -2027,7 +2027,7 @@ def cmd_scan(args: argparse.Namespace):
     # Optional LLM passes
     if args.llm and args.llm.lower() == "openai" and os.getenv("OPENAI_API_KEY") and not args.no_llm:
         # System synthesis
-        systext = call_openai(args.model or "gpt-4o-mini", SYSTEM_SYNTH_PROMPT, {"artifacts_json": arts}, max_tokens=4000)
+        systext = call_openai(args.model or "gpt-6-luna", SYSTEM_SYNTH_PROMPT, {"artifacts_json": arts}, max_tokens=None)
         if systext:
             (out_dir / "docs" / "system.md").write_text(systext, encoding="utf-8")
             rprint("[green]LLM system synthesis written to docs/system.md[/green]")
@@ -2055,7 +2055,7 @@ def main():
     s1.add_argument("repo", help="Path to repository root")
     s1.add_argument("--out", default="out", help="Output directory")
     s1.add_argument("--llm", default="", help="LLM provider: openai (optional)")
-    s1.add_argument("--model", default="gpt-4o-mini", help="LLM model (OpenAI)")
+    s1.add_argument("--model", default="gpt-6-luna", help="LLM model (OpenAI)")
     s1.add_argument("--no-llm", action="store_true", help="Disable LLM even if configured")
     s1.add_argument("--no-render", action="store_true", help="Skip docs render")
     s1.add_argument("--mkdocs-build", action="store_true", help="Run mkdocs build")
@@ -2072,7 +2072,7 @@ def main():
     s3.add_argument("repo", help="Path to repository root")
     s3.add_argument("--out", default="out", help="Output directory")
     s3.add_argument("--llm", default="", help="LLM provider: openai (optional)")
-    s3.add_argument("--model", default="gpt-4o-mini", help="LLM model (OpenAI)")
+    s3.add_argument("--model", default="gpt-6-luna", help="LLM model (OpenAI)")
     s3.add_argument("--no-llm", action="store_true", help="Disable LLM even if configured")
     s3.add_argument("--mkdocs-build", action="store_true", help="Run mkdocs build")
     s3.add_argument("--debug", action="store_true", help="Verbose plugin detection and discovery logs")
@@ -2088,4 +2088,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main()

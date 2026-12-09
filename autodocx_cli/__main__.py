@@ -616,7 +616,6 @@ ANALYSIS_DIR = PROJECT_ROOT / "analysis"
 SNAPSHOT_PATH = ANALYSIS_DIR / "scan_snapshot.json"
 DEFAULT_MIN_WORDS = 50
 COMPONENT_SUBDIR = "components"
-MAX_SOURCE_CHARS = 6000
 
 
 def _safe_filename(name: str) -> str:
@@ -1649,7 +1648,7 @@ def run_scan(
                     snippets.append(
                         {
                             "path": curated_doc.relative_to(out_base).as_posix(),
-                            "content": curated_doc.read_text(encoding="utf-8")[:MAX_SOURCE_CHARS],
+                            "content": curated_doc.read_text(encoding="utf-8"),
                         }
                     )
                 try:

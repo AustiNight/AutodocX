@@ -41,8 +41,8 @@ _DEFAULT_MAX_DETERMINISTIC_SVGS = 6
 _DEFAULT_MAX_NODES = 120
 _DEFAULT_MAX_EDGES = 180
 _DEFAULT_MAX_FLOWS_PER_BATCH = 3
-_DEFAULT_COMPACT_ACTIVITY_NAMES = 40
-_DEFAULT_COMPACT_TRANSITIONS = 60
+_DEFAULT_COMPACT_ACTIVITY_NAMES = None  # None = no cap (pass every activity name)
+_DEFAULT_COMPACT_TRANSITIONS = None  # None = no cap
 
 
 def _graphviz_timeout_sec() -> float:
@@ -281,7 +281,7 @@ def _render_svg(dot_text: str, out_path: Path) -> None:
     if proc.returncode != 0:
         warn = proc.stderr.strip()
         # Second attempt: wrap the body as a label to avoid syntax errors
-        safe_label = dot_text.replace("\"", "'").replace("\n", " ")[:500]
+        safe_label = dot_text.replace("\"", "'").replace("\n", " ")
         fallback_dot = f"digraph G {{ label=\"LLM diagram unavailable; sanitized: {safe_label}\"; }}"
         try:
             proc2 = subprocess.run(

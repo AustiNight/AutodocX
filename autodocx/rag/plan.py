@@ -72,7 +72,7 @@ def generate_xml_doc_plan(
     *,
     llm_callable=None,
 ) -> Path:
-    readme = _read_file(repo_root / "README.md", max_chars=4000)
+    readme = _read_file(repo_root / "README.md", max_chars=None)
     tree_summary = _summarize_repo_tree(repo_root)
     payload = {
         "readme": readme,
@@ -146,10 +146,10 @@ def build_rag_docs(
 # ---------------------------------------------------------------------- #
 
 
-def _read_file(path: Path, *, max_chars: int) -> str:
+def _read_file(path: Path, *, max_chars: Optional[int] = None) -> str:
     if not path.exists():
         return ""
-    return path.read_text(encoding="utf-8", errors="ignore")[:max_chars]
+    return path.read_text(encoding="utf-8", errors="ignore")[:max_chars] if max_chars else path.read_text(encoding="utf-8", errors="ignore")
 
 
 def _summarize_repo_tree(repo_root: Path, *, max_entries: int = 200) -> str:

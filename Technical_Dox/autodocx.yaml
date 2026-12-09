@@ -14,7 +14,7 @@ docs:
 
 llm:
   provider: openai
-  model: gpt-5-mini-2025-08-07
+  model: gpt-6.1-terra
   max_output_tokens: 30000
   # temperature: 0.0
   structured_outputs:
@@ -24,11 +24,11 @@ llm:
   telemetry:
     enabled: true
     pricing:
-      input_tokens_per_million_usd: 0.25 # gpt-5-mini-2025-08-07 pricing as of 2025-09-15
-      output_tokens_per_million_usd: 2.00 # gpt-5-mini-2025-08-07 pricing as of 2025-09-15
+      input_tokens_per_million_usd: 0.25 # PLACEHOLDER: gpt-5-mini rates (2025-09-15); set current gpt-6.1-terra pricing
+      output_tokens_per_million_usd: 2.00 # PLACEHOLDER: gpt-5-mini rates (2025-09-15); set current gpt-6.1-terra pricing
 #    pricing:
-#      input_tokens_per_million_usd: 1.25 # gpt-5-chat-latest pricing as of 2025-09-15
-#      output_tokens_per_million_usd: 10.00 # gpt-5-chat-latest pricing as of 2025-09-15
+#      input_tokens_per_million_usd: 1.25 # gpt-5-chat-latest rates (2025-09-15, model retired); replace with current gpt-6.2-sol pricing if used
+#      output_tokens_per_million_usd: 10.00 # gpt-5-chat-latest rates (2025-09-15, model retired); replace with current gpt-6.2-sol pricing if used
 
 out_dir: out
 

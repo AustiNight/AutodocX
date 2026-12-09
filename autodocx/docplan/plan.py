@@ -23,7 +23,8 @@ QUALITY_SUBDIR = "quality"
 EVIDENCE_SUBDIR = "evidence"
 DISALLOWED_COMPONENT_NAMES = {"dockerfile", "manifest", "manifest.mf", "readme", "issue_template"}
 ROLLUP_FILENAME = "repo_comprehensive.md"
-MAX_SOURCE_CHARS = 6000
+# No per-source character cap: each source is passed in full (SOURCE_CHAR_BUDGET below still applies
+# and is reported loudly via the 'truncated' flag and the __omitted__ packet).
 SOURCE_CHAR_BUDGET = 60000
 MAX_SECTION_ITEMS = 8
 PROCESS_PRIORITY_BUCKETS: Sequence[Tuple[int, int, str]] = (
@@ -246,7 +247,7 @@ def _collect_diagrams_from_root(
     component_slug: str,
     root_rel: str,
     *,
-    limit: int,
+    limit: Optional[int],
     skip_stub: bool = False,
 ) -> List[Path]:
     assets_root = docs_dir / root_rel
@@ -267,7 +268,7 @@ def _collect_diagrams_from_root(
             else:
                 rel = svg.relative_to(docs_dir.parent / "diagrams")
                 svgs.append(docs_dir / "assets" / "diagrams" / rel)
-            if len(svgs) >= limit:
+            if limit is not None and len(svgs) >= limit:
                 break
         if svgs:
             return svgs
@@ -285,15 +286,15 @@ def _collect_diagram_paths(docs_dir: Path, spec: Dict[str, Any]) -> List[Path]:
         return []
     component_slug = parts[0]
     if doc_type == "component":
-        llm = _collect_diagrams_from_root(docs_dir, component_slug, "assets/diagrams/llm_svg", limit=6, skip_stub=True)
+        llm = _collect_diagrams_from_root(docs_dir, component_slug, "assets/diagrams/llm_svg", limit=None, skip_stub=True)
         if llm:
             return llm
         deterministic = _collect_diagrams_from_root(
-            docs_dir, component_slug, "assets/diagrams/deterministic_svg", limit=6
+            docs_dir, component_slug, "assets/diagrams/deterministic_svg", limit=None
         )
         if deterministic:
             return deterministic
-        return _collect_diagrams_from_root(docs_dir, component_slug, "assets/graphs", limit=6)
+        return _collect_diagrams_from_root(docs_dir, component_slug, "assets/graphs", limit=None)
     process_key = target.get("process") or (parts[-1].replace(".md", "") if parts else "")
     if not process_key:
         return []
@@ -376,7 +377,7 @@ def _load_context(out_dir: Path, meta: Dict[str, Any], context_override: Optiona
 
 def _read_text_slice(path: Path) -> str:
     try:
-        return path.read_text(encoding="utf-8")[:MAX_SOURCE_CHARS]
+        return path.read_text(encoding="utf-8")
     except Exception:
         return ""
 
@@ -385,7 +386,7 @@ def _make_source_entry(rel_path: str, content: str, exists: bool = True) -> Dict
     return {
         "path": rel_path,
         "exists": exists,
-        "content": content[:MAX_SOURCE_CHARS],
+        "content": content,
     }
 
 

@@ -8,7 +8,7 @@ out_dir: "./out"
 
 # LLM provider settings
 provider: "openai"
-model: "gpt-5-chat-latest"   # exact model id echoed by the API/ledger
+model: "gpt-6.2-sol"   # exact model id echoed by the API/ledger
 temperature: 0
 top_p: 1
 
@@ -36,13 +36,13 @@ prompts:
 
 pricing:
   openai:
-    gpt-5-mini-2025-08-07:
+    gpt-6.1-terra:
       input_per_million: 0.250
       output_per_million: 2.000
-    gpt-5-chat-latest:
+    gpt-6.2-sol:
       input_per_million: 1.250
       output_per_million: 10.000
-    gpt-5-nano-2025-08-07:
+    gpt-6-luna:
       input_per_million: 0.050
       output_per_million: 0.400
   openrouter: {}

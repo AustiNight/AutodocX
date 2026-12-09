@@ -97,7 +97,7 @@ Day-to-day, you only touch 3 places:
 AutoDocX reads `.env` from the project root (and from each scanned repo) before the CLI runs. Set at least:
 
 - `OPENAI_API_KEY=<key>` — **required**. The workflow always routes through LLM fulfillment, so scans fail fast if the key is missing. The same key is reused when `--llm-rollup` is set.
-- `AUTODOCX_LLM_MODEL=gpt-5.1` — optional override. Defaults to the model specified in `autodocx.yaml` but can be changed per run via `.env`.
+- `AUTODOCX_LLM_MODEL=gpt-6.2-sol` — optional override. Defaults to the model specified in `autodocx.yaml` but can be changed per run via `.env`.
 - `AUTODOCX_SECTION_MIN_WORDS=100` — optional but recommended. Controls the per-section word floor enforced during `fulfill_doc_plan`; defaults to 50 if unset.
 - `AUTODOCX_SKIP_PYCLEAN=1` — optional escape hatch if you keep the repo on `/mnt/c` and want to skip the repo-wide `__pycache__` cleanup step.
 - `AUTODOCX_SEMGREP_CONFIG=<path-or-url>` — optional Semgrep ruleset. When set, each scan shells out to `semgrep --config ...` before doc generation, and any findings are merged into the anti-pattern register/constellation briefs (requires `semgrep` in `$PATH`).

@@ -872,8 +872,7 @@ def _parse_json_loose(text: str):
 def _parse_llm_json_or_raise(text: str):
     obj = _parse_json_loose(text)
     if obj is None:
-        snippet = text[:2000]
-        raise RuntimeError("LLM returned non-JSON or unparsable response (after cleanup). Raw (first 2k chars): " + snippet)
+        raise RuntimeError("LLM returned non-JSON or unparsable response (after cleanup). Raw: " + text)
     return obj
 
 # --------------------------- Provenance ---------------------------
@@ -907,8 +906,8 @@ def build_component_context(group_id: str,
         "group_id": group_id,
         "component_key": component_key,
         "metadata": {"model": LLM_MODEL, "token_budget": LLM_MAX_OUTPUT_TOKENS},
-        "artifacts": artifacts[:200],
-        "sirs": sirs[:400],
+        "artifacts": list(artifacts),
+        "sirs": list(sirs),
         "evidence_index": {}
     }
     for eid, ev in full_evidence_index.items():
@@ -927,9 +926,9 @@ def build_context_for_group(group_id: str, group_obj: Dict[str, Any], evidence_i
         "sirs": [],
         "evidence_index": {}
     }
-    for a in (group_obj.get("artifacts") or [])[:300]:
+    for a in (group_obj.get("artifacts") or []):
         ctx["artifacts"].append(_sanitize_artifact(a))
-    for s in (group_obj.get("sirs") or [])[:600]:
+    for s in (group_obj.get("sirs") or []):
         ctx["sirs"].append(_sanitize_sir(s))
     for eid, ev in evidence_index.items():
         ctx["evidence_index"][eid] = {
